@@ -1,37 +1,54 @@
+import re
 from pathlib import Path
 
-p = Path("app/src/main/java/org/invokevirtual/launcher/ui/home/InvokeDock.kt")
-t = p.read_text(encoding="utf-8")
+# ---------------------------------------------------------------
+# 1) AndroidManifest.xml：补上卸载 App 需要的权限
+# ---------------------------------------------------------------
+mp = Path("app/src/main/AndroidManifest.xml")
+m = mp.read_text(encoding="utf-8")
+PERM = "android.permission.REQUEST_DELETE_PACKAGES"
+if PERM in m:
+    print("Manifest: 已经有 REQUEST_DELETE_PACKAGES，未修改")
+else:
+    assert m.count("<application") == 1, "Manifest: 找不到唯一的 <application"
+    line = f'    <uses-permission android:name="{PERM}" />\n\n'
+    i = m.index("<application")
+    i = m.rfind("\n", 0, i) + 1                 # 回到 <application 所在行的行首
+    m = m[:i] + line + m[i:]
+    mp.write_text(m, encoding="utf-8")
+    print("Manifest: 已添加 REQUEST_DELETE_PACKAGES")
 
+# ---------------------------------------------------------------
+# 2) InvokeSheet.kt：只有一个筛选项（All）时不显示筛选条
+# ---------------------------------------------------------------
+sp = Path("app/src/main/java/org/invokevirtual/launcher/ui/invoke/InvokeSheet.kt")
+t = sp.read_text(encoding="utf-8")
 
-def sub_once(text, old, new, what):
-    assert text.count(old) == 1, f"{what}: 期望匹配 1 处，实际 {text.count(old)} 处"
-    return text.replace(old, new)
-
-
-# 1) 新增常量：dock 左右额外缩进（0 = 和上面的小组件、时间同宽）
-t = sub_once(
-    t,
-    "private val DockHeight = 104.dp\n",
-    "private val DockHeight = 104.dp\n\n"
-    "/** dock 相对主界面内容区的左右额外缩进：0 表示和小组件同宽，想窄一点就调大 */\n"
-    "private val DockHorizontalInset = 0.dp\n",
-    "DockHorizontalInset 常量",
-)
-
-# 2) 去掉 TOOLBAR 分支里写死的 16dp 左右缩进
-t = sub_once(
-    t,
-    "                            .align(Alignment.BottomCenter)\n"
-    "                            .padding(horizontal = 16.dp)\n"
-    "                            .padding(bottom = 12.dp)\n"
-    "                            .then(if (compactDock) Modifier else Modifier.fillMaxWidth())\n",
-    "                            .align(Alignment.BottomCenter)\n"
-    "                            .padding(horizontal = DockHorizontalInset)\n"
-    "                            .padding(bottom = 12.dp)\n"
-    "                            .then(if (compactDock) Modifier else Modifier.fillMaxWidth())\n",
-    "TOOLBAR 的左右缩进",
-)
-
-p.write_text(t, encoding="utf-8")
-print("OK")
+head = "    val filterStrip: @Composable () -> Unit = {\n        InvokeFilterStrip(\n"
+if "不显示筛选条" in t:
+    print("InvokeSheet: 已经改过，未修改")
+else:
+    assert t.count(head) == 1, f"filterStrip: 期望匹配 1 处，实际 {t.count(head)} 处"
+    call_start = t.index(head) + len("    val filterStrip: @Composable () -> Unit = {\n")
+    open_paren = t.index("(", call_start)
+    depth, j = 0, open_paren
+    while True:
+        c = t[j]
+        if c in "({":
+            depth += 1
+        elif c in ")}":
+            depth -= 1
+            if depth == 0:
+                break
+        j += 1
+    call = t[call_start:j + 1]                   # 整个 InvokeFilterStrip(...) 调用
+    indented = "\n".join(("    " + ln if ln.strip() else ln) for ln in call.split("\n"))
+    wrapped = (
+        "        // 只有一个筛选项（All）时不显示筛选条；出现第二个（Work / Private space）才显示\n"
+        "        if (uiState.hasWorkApps) {\n"
+        + indented + "\n"
+        "        }"
+    )
+    t = t[:call_start] + wrapped + t[j + 1:]
+    sp.write_text(t, encoding="utf-8")
+    print("InvokeSheet: 已修改")
