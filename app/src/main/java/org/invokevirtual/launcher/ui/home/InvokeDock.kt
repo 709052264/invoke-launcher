@@ -95,7 +95,7 @@ data class DockQuickAction(
 )
 
 /** 底部 dock 的固定高度：不再随图标数量变化 */
-private val DockHeight = 104.dp
+private val DockHeight = 110.dp
 
 @Composable
 fun InvokeBottomDock(
