@@ -95,7 +95,7 @@ data class DockQuickAction(
 )
 
 /** 底部 dock 的固定高度：不再随图标数量变化 */
-private val DockHeight = 110.dp
+private val DockHeight = 100.dp
 
 /** dock 相对主界面内容区的左右额外缩进：0 表示和小组件同宽，想窄一点就调大 */
 private val DockHorizontalInset = 0.dp
