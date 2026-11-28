@@ -97,6 +97,9 @@ data class DockQuickAction(
 /** 底部 dock 的固定高度：不再随图标数量变化 */
 private val DockHeight = 104.dp
 
+/** dock 相对主界面内容区的左右额外缩进：0 表示和小组件同宽，想窄一点就调大 */
+private val DockHorizontalInset = 0.dp
+
 @Composable
 fun InvokeBottomDock(
     quickActions: List<DockQuickAction>,
@@ -138,7 +141,7 @@ fun InvokeBottomDock(
                         shadowElevation = 6.dp,
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
-                            .padding(horizontal = 16.dp)
+                            .padding(horizontal = DockHorizontalInset)
                             .padding(bottom = 12.dp)
                             .then(if (compactDock) Modifier else Modifier.fillMaxWidth())
                             .height(DockHeight),
