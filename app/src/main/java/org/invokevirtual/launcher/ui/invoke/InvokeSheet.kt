@@ -383,19 +383,22 @@ internal fun InvokeSheetContent(
     }
 
     val filterStrip: @Composable () -> Unit = {
-        InvokeFilterStrip(
-            activeFilter = uiState.activeFilter,
-            showWorkFilter = uiState.hasWorkApps,
-            cardAlpha = cardAlpha,
-            onSelectFilter = { filter ->
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                onSelectFilter(filter)
-            },
-            modifier = Modifier
-                .padding(horizontal = 20.dp)
-                .widthIn(max = 480.dp)
-                .fillMaxWidth(),
-        )
+        // 只有一个筛选项（All）时不显示筛选条；出现第二个（Work / Private space）才显示
+        if (uiState.hasWorkApps) {
+            InvokeFilterStrip(
+                activeFilter = uiState.activeFilter,
+                showWorkFilter = uiState.hasWorkApps,
+                cardAlpha = cardAlpha,
+                onSelectFilter = { filter ->
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onSelectFilter(filter)
+                },
+                modifier = Modifier
+                    .padding(horizontal = 20.dp)
+                    .widthIn(max = 480.dp)
+                    .fillMaxWidth(),
+            )
+        }
     }
 
     Column(
