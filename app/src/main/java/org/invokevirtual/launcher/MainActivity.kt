@@ -602,9 +602,6 @@ class MainActivity : ComponentActivity() {
                         onInvokeClearQuery = invokeViewModel::clearQuery,
                         onInvokeSelectFilter = invokeViewModel::selectFilter,
                         onTogglePrivateSpace = invokeViewModel::togglePrivateSpace,
-                        onTogglePinInDrawer = { appKey ->
-                            scope.launch { container.settingsStore.togglePinnedDrawerApp(appKey) }
-                        },
                         onHidePwa = { id ->
                             scope.launch {
                                 container.settingsStore.setHiddenPwaIds(settings.hiddenPwaIds + id)

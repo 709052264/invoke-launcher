@@ -60,14 +60,12 @@ fun AppActionSheet(
     folders: List<CanvasBlock.FolderTile> = emptyList(),
     activeFolder: CanvasBlock.FolderTile? = null,
     isFromDrawer: Boolean = false,
-    isPinnedInDrawer: Boolean = false,
     iconStyle: IconStyle,
     appCatalog: AppCatalog?,
     onDismiss: () -> Unit,
     onToggleFolderMembership: (CanvasBlock.FolderTile) -> Unit = {},
     onCreateFolderWithApp: () -> Unit = {},
     onRemoveFromActiveFolder: () -> Unit = {},
-    onTogglePinInDrawer: (() -> Unit)? = null,
     onLaunchShortcut: (AppShortcutItem) -> Unit,
     onOpenAppInfo: () -> Unit,
     onHideApp: (AppKey) -> Unit = {}, // 👈 新增
@@ -107,7 +105,6 @@ fun AppActionSheet(
             folders = folders,
             activeFolder = activeFolder,
             isFromDrawer = isFromDrawer,
-            isPinnedInDrawer = isPinnedInDrawer,
             shortcuts = shortcuts,
             hasShortcutPermission = hasShortcutPermission,
             canUninstall = canUninstall,
@@ -119,12 +116,6 @@ fun AppActionSheet(
             onRemoveFromActiveFolder = {
                 onRemoveFromActiveFolder()
                 onDismiss()
-            },
-            onTogglePinInDrawer = onTogglePinInDrawer?.let { toggle ->
-                {
-                    toggle()
-                    onDismiss()
-                }
             },
             onLaunchShortcut = { shortcut ->
                 onDismiss()
@@ -157,14 +148,12 @@ internal fun AppActionSheetContent(
     folders: List<CanvasBlock.FolderTile> = emptyList(),
     activeFolder: CanvasBlock.FolderTile? = null,
     isFromDrawer: Boolean = false,
-    isPinnedInDrawer: Boolean = false,
     shortcuts: List<AppShortcutItem>,
     hasShortcutPermission: Boolean,
     canUninstall: Boolean,
     onToggleFolderMembership: (CanvasBlock.FolderTile) -> Unit = {},
     onCreateFolderWithApp: () -> Unit = {},
     onRemoveFromActiveFolder: () -> Unit = {},
-    onTogglePinInDrawer: (() -> Unit)? = null,
     onLaunchShortcut: (AppShortcutItem) -> Unit,
     onOpenAppInfo: () -> Unit,
     onHideApp: (AppKey) -> Unit = {}, // 👈 新增
@@ -330,20 +319,6 @@ internal fun AppActionSheetContent(
                     ),
                 )
             }
-            if (onTogglePinInDrawer != null) {
-                add(
-                    SheetActionRow(
-                        label = if (isPinnedInDrawer) "Unpin from drawer" else "Pin in drawer",
-                        icon = InvokeIcons.Pin,
-                        tint = if (isPinnedInDrawer) {
-                            MaterialTheme.colorScheme.tertiary
-                        } else {
-                            MaterialTheme.colorScheme.primary
-                        },
-                        onClick = onTogglePinInDrawer,
-                    ),
-                )
-            }
             add(
                 SheetActionRow(
                     label = "App info",
@@ -454,7 +429,6 @@ private fun AppActionSheetPreview() {
                     shortcuts = emptyList(),
                     hasShortcutPermission = true,
                     canUninstall = true,
-                    onTogglePinInDrawer = {},
                     onLaunchShortcut = {},
                     onOpenAppInfo = {},
                     onUninstall = {},

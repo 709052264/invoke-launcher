@@ -262,16 +262,6 @@ internal fun InvokeSheetContent(
         }
     }
 
-    // 3. Pinned 状态计算
-    val showPinnedSectionInBrowse = !uiState.isSearching &&
-            uiState.activeFilter == InvokeFilter.ALL &&
-            uiState.pinnedDrawerApps.isNotEmpty()
-    val browsePinnedItemCount = if (showPinnedSectionInBrowse) {
-        1 + uiState.pinnedDrawerApps.size
-    } else {
-        0
-    }
-
     // 4. 快捷方式按字母分组
     val shortcutsByLetter = remember(allShortcuts) {
         allShortcuts.groupBy { shortcut ->
@@ -288,9 +278,9 @@ internal fun InvokeSheetContent(
     }
 
     // 6. 计算字母导航栏跳转索引
-    val sectionStartIndices = remember(allLetters, uiState.sections, shortcutsByLetter, browsePinnedItemCount) {
+    val sectionStartIndices = remember(allLetters, uiState.sections, shortcutsByLetter) {
         buildMap {
-            var itemIndex = browsePinnedItemCount
+            var itemIndex = 0
             for (letter in allLetters) {
                 val appCount = uiState.sections.find { it.letter == letter }?.apps?.size ?: 0
                 val shortcutCount = shortcutsByLetter[letter]?.size ?: 0
@@ -309,8 +299,7 @@ internal fun InvokeSheetContent(
             appCount > 0 || shortcutCount > 0
         }
     }
-    val isPinnedFilterBrowse = !uiState.isSearching && uiState.activeFilter == InvokeFilter.PINNED
-    val showScrubber = !uiState.isSearching && !isPinnedFilterBrowse && scrubberLetters.size >= 3
+    val showScrubber = !uiState.isSearching && scrubberLetters.size >= 3
 
     var activeScrubLetter by remember { mutableStateOf<Char?>(null) }
     var scrubTouchY by remember { mutableFloatStateOf(0f) }
@@ -443,31 +432,30 @@ internal fun InvokeSheetContent(
                 if (uiState.isSearching) {
                     // 搜索逻辑（保持不变，为了节省篇幅这里省略了搜索代码，请保留你原来的 if (uiState.isSearching) { ... } 内部代码）
                 } else {
-                    if (isPinnedFilterBrowse) {
-                        if (uiState.pinnedDrawerApps.isEmpty()) {
-                            item(key = "empty_pinned") {
-                                EmptyPinnedCard(cardAlpha = cardAlpha)
-                            }
-                        } else {
-                            item(key = "filter_pinned_header") {
-                                SectionHeaderLabel(
-                                    title = "Pinned",
-                                    count = uiState.pinnedDrawerApps.size,
-                                    modifier = Modifier.padding(top = 6.dp, bottom = 4.dp),
+                    allLetters.forEach { letter ->
+                        val sectionApps = (uiState.sections.find { it.letter == letter }?.apps ?: emptyList())
+                            .filter { it.key !in hiddenAppKeys } // 👈 新增：过滤隐藏的普通 App
+                        val sectionShortcuts = shortcutsByLetter[letter] ?: emptyList()
+
+                        if (sectionApps.isNotEmpty() || sectionShortcuts.isNotEmpty()) {
+                            item(key = "header_$letter") {
+                                LetterSectionHeader(
+                                    letter = letter,
+                                    count = sectionApps.size + sectionShortcuts.size,
+                                    modifier = Modifier.padding(top = 10.dp, bottom = 4.dp),
                                 )
                             }
                             itemsIndexed(
-                                items = uiState.pinnedDrawerApps,
-                                key = { _, app ->
-                                    "filter_pinned_${app.key.packageName}/${app.key.className}/${app.key.userSerial}"
+                                items = sectionApps,
+                                key = { _, app: InstalledApp ->
+                                    "${app.key.packageName}/${app.key.className}/${app.key.userSerial}"
                                 },
-                            ) { index, app ->
+                            ) { index, app: InstalledApp ->
                                 InvokeAppRow(
                                     app = app,
-                                    isPinnedInDrawer = true,
                                     isTopSearchMatch = false,
                                     index = index,
-                                    count = uiState.pinnedDrawerApps.size,
+                                    count = sectionApps.size + sectionShortcuts.size,
                                     cardAlpha = cardAlpha,
                                     iconStyle = iconStyle,
                                     appCatalog = appCatalog,
@@ -475,85 +463,20 @@ internal fun InvokeSheetContent(
                                     onLongClick = { onLongPressApp(app) },
                                 )
                             }
-                        }
-                    } else {
-                        // 👇 核心合并渲染逻辑 👇
-                        if (showPinnedSectionInBrowse) {
-                            item(key = "pinned_drawer_header") {
-                                SectionHeaderLabel(
-                                    title = "Pinned",
-                                    count = uiState.pinnedDrawerApps.size,
-                                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
-                                )
-                            }
                             itemsIndexed(
-                                items = uiState.pinnedDrawerApps,
-                                key = { _, app ->
-                                    "pinned_${app.key.packageName}/${app.key.className}/${app.key.userSerial}"
+                                items = sectionShortcuts,
+                                key = { _, sc: AppShortcutItem ->
+                                    "shortcut_${sc.id}"
                                 },
-                            ) { index, app ->
-                                InvokeAppRow(
-                                    app = app,
-                                    isPinnedInDrawer = true,
-                                    isTopSearchMatch = false,
-                                    index = index,
-                                    count = uiState.pinnedDrawerApps.size,
+                            ) { index, shortcut: AppShortcutItem ->
+                                ShortcutResultRow(
+                                    shortcut = shortcut,
+                                    index = sectionApps.size + index,
+                                    count = sectionApps.size + sectionShortcuts.size,
                                     cardAlpha = cardAlpha,
-                                    iconStyle = iconStyle,
-                                    appCatalog = appCatalog,
-                                    onClick = { onLaunchApp(app) },
-                                    onLongClick = { onLongPressApp(app) },
+                                    onClick = { onLaunchShortcut(shortcut) },
+                                    onLongClick = { shortcutToRemove = shortcut } // 👈 新增长按事件
                                 )
-                            }
-                        }
-
-                        allLetters.forEach { letter ->
-                            val sectionApps = (uiState.sections.find { it.letter == letter }?.apps ?: emptyList())
-                                .filter { it.key !in hiddenAppKeys } // 👈 新增：过滤隐藏的普通 App
-                            val sectionShortcuts = shortcutsByLetter[letter] ?: emptyList()
-
-                            if (sectionApps.isNotEmpty() || sectionShortcuts.isNotEmpty()) {
-                                item(key = "header_$letter") {
-                                    LetterSectionHeader(
-                                        letter = letter,
-                                        count = sectionApps.size + sectionShortcuts.size,
-                                        modifier = Modifier.padding(top = 10.dp, bottom = 4.dp),
-                                    )
-                                }
-                                itemsIndexed(
-                                    items = sectionApps,
-                                    key = { _, app: InstalledApp ->
-                                        "${app.key.packageName}/${app.key.className}/${app.key.userSerial}"
-                                    },
-                                ) { index, app: InstalledApp ->
-                                    InvokeAppRow(
-                                        app = app,
-                                        isPinnedInDrawer = app.key in uiState.pinnedDrawerKeys,
-                                        isTopSearchMatch = false,
-                                        index = index,
-                                        count = sectionApps.size + sectionShortcuts.size,
-                                        cardAlpha = cardAlpha,
-                                        iconStyle = iconStyle,
-                                        appCatalog = appCatalog,
-                                        onClick = { onLaunchApp(app) },
-                                        onLongClick = { onLongPressApp(app) },
-                                    )
-                                }
-                                itemsIndexed(
-                                    items = sectionShortcuts,
-                                    key = { _, sc: AppShortcutItem ->
-                                        "shortcut_${sc.id}"
-                                    },
-                                ) { index, shortcut: AppShortcutItem ->
-                                    ShortcutResultRow(
-                                        shortcut = shortcut,
-                                        index = sectionApps.size + index,
-                                        count = sectionApps.size + sectionShortcuts.size,
-                                        cardAlpha = cardAlpha,
-                                        onClick = { onLaunchShortcut(shortcut) },
-                                        onLongClick = { shortcutToRemove = shortcut } // 👈 新增长按事件
-                                    )
-                                }
                             }
                         }
                     }
@@ -654,9 +577,9 @@ private fun InvokeFilterStrip(
 ) {
     val filters = remember(showWorkFilter) {
         if (showWorkFilter) {
-            listOf(InvokeFilter.ALL, InvokeFilter.PINNED, InvokeFilter.WORK)
+            listOf(InvokeFilter.ALL, InvokeFilter.WORK)
         } else {
-            listOf(InvokeFilter.ALL, InvokeFilter.PINNED)
+            listOf(InvokeFilter.ALL)
         }
     }
 
@@ -879,7 +802,6 @@ private fun ShortcutResultRow(
 @Composable
 private fun InvokeAppRow(
     app: InstalledApp,
-    isPinnedInDrawer: Boolean,
     isTopSearchMatch: Boolean,
     index: Int,
     count: Int,
@@ -961,16 +883,6 @@ private fun InvokeAppRow(
                             maxLines = 1,
                         )
                     }
-                }
-            }
-            isPinnedInDrawer -> {
-                {
-                    Icon(
-                        imageVector = InvokeIcons.Pin,
-                        contentDescription = "Pinned in drawer",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp),
-                    )
                 }
             }
             else -> null
@@ -1076,47 +988,6 @@ private fun EmptySearchCard(
             )
             Text(
                 text = "Try initials (like yt) or quick math (145 * 1.18)",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
-}
-
-@Composable
-private fun EmptyPinnedCard(
-    cardAlpha: Float,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = cardAlpha),
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = 8.dp),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Icon(
-                imageVector = InvokeIcons.Pin,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(28.dp),
-            )
-            Text(
-                text = "No pinned apps yet",
-                style = MaterialTheme.typography.titleMediumEmphasized,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = "Long-press any app in the drawer and tap Pin in drawer",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -1283,8 +1154,6 @@ private fun InvokeSheetBrowsePreview() {
             hasWorkApps = true,
             isSearching = false,
             sections = InvokeSearchEngine.groupAppsByLetter(sampleApps),
-            pinnedDrawerApps = listOf(sampleApps[4], sampleApps[2]),
-            pinnedDrawerKeys = setOf(sampleApps[4].key, sampleApps[2].key),
             homeCanvas = canvas,
             privateSpace = PrivateSpaceState.Locked(Process.myUserHandle()),
         )

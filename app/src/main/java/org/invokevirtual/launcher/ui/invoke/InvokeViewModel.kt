@@ -27,7 +27,6 @@ import kotlin.time.Duration.Companion.milliseconds
 
 enum class InvokeFilter(val label: String) {
     ALL("All"),
-    PINNED("Pinned"),
     WORK("Work"),
 }
 
@@ -39,8 +38,6 @@ data class InvokeUiState(
     val isSearching: Boolean = false,
     val rankedSearchResults: List<InstalledApp> = emptyList(),
     val sections: List<LetterSection> = emptyList(),
-    val pinnedDrawerApps: List<InstalledApp> = emptyList(),
-    val pinnedDrawerKeys: Set<AppKey> = emptySet(),
     val matchingShortcuts: List<AppShortcutItem> = emptyList(),
     val showContactPickerPromptInSearch: Boolean = false,
     val mathResult: MathEvalResult? = null,
@@ -71,10 +68,10 @@ class InvokeViewModel(
         .mapLatest { q -> appCatalog.searchShortcuts(q) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    private val pinnedDrawerKeysFlow: StateFlow<List<AppKey>> = settingsStore.settings
-        .map { it.pinnedDrawerApps }
+    private val hiddenAppKeysFlow: StateFlow<Set<AppKey>> = settingsStore.settings
+        .map { it.hiddenAppKeys }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     val uiState: StateFlow<InvokeUiState> = combine(
         _query,
@@ -83,7 +80,7 @@ class InvokeViewModel(
         homeCanvasStore.canvasState,
         shortcutMatches,
         appCatalog.privateSpace,
-        pinnedDrawerKeysFlow,
+        hiddenAppKeysFlow,
     ) { values ->
         val query = values[0] as String
         val requestedFilter = values[1] as InvokeFilter
@@ -94,12 +91,7 @@ class InvokeViewModel(
         val shortcuts = values[4] as List<AppShortcutItem>
         val privateSpace = values[5] as PrivateSpaceState
         @Suppress("UNCHECKED_CAST")
-
-        val pinnedDrawerOrder = values[6] as List<AppKey>
-
-        val appsByKey = allApps.associateBy { it.key }
-        val pinnedDrawerApps = pinnedDrawerOrder.mapNotNull { appsByKey[it] }
-        val pinnedDrawerKeys = pinnedDrawerApps.map { it.key }.toSet()
+        val hiddenAppKeys = values[6] as Set<AppKey>
 
         val hasWorkApps = allApps.any { it.isWorkProfile }
         val activeFilter = if (requestedFilter == InvokeFilter.WORK && !hasWorkApps) {
@@ -110,7 +102,6 @@ class InvokeViewModel(
 
         val filteredByCategory = when (activeFilter) {
             InvokeFilter.ALL -> allApps
-            InvokeFilter.PINNED -> pinnedDrawerApps
             InvokeFilter.WORK -> allApps.filter { it.isWorkProfile }
         }
 
@@ -124,7 +115,7 @@ class InvokeViewModel(
         val sections = if (isSearching) {
             emptyList()
         } else {
-            InvokeSearchEngine.groupAppsByLetter(filteredByCategory)
+            InvokeSearchEngine.groupAppsByLetter(filteredByCategory.filter { it.key !in hiddenAppKeys })
         }
 
         InvokeUiState(
@@ -134,8 +125,6 @@ class InvokeViewModel(
             isSearching = isSearching,
             rankedSearchResults = ranked,
             sections = sections,
-            pinnedDrawerApps = pinnedDrawerApps,
-            pinnedDrawerKeys = pinnedDrawerKeys,
             matchingShortcuts = if (isSearching) shortcuts else emptyList(),
             mathResult = if (isSearching) InvokeSearchEngine.tryEvaluateMath(trimmed) else null,
             homeCanvas = homeCanvas,

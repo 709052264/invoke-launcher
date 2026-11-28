@@ -177,7 +177,6 @@ fun HomeCanvas(
     onInvokeClearQuery: () -> Unit = {},
     onInvokeSelectFilter: (InvokeFilter) -> Unit = {},
     onTogglePrivateSpace: (Boolean) -> Unit = {},
-    onTogglePinInDrawer: (AppKey) -> Unit = {},
     homePressTick: Int = 0,
     onHidePwa: (String) -> Unit = {},
     onHideApp: (AppKey) -> Unit = {},                // 👈 新增
@@ -1353,15 +1352,11 @@ fun HomeCanvas(
             folders = foldersList,
             activeFolder = activeFolder,
             isFromDrawer = actionTargetFromDrawer,
-            isPinnedInDrawer = targetApp.key in invokeUiState.pinnedDrawerKeys,
             iconStyle = settings.iconStyle,
             appCatalog = appCatalog,
             onDismiss = {
                 actionTargetApp = null
                 actionTargetFromDrawer = false
-            },
-            onTogglePinInDrawer = {
-                onTogglePinInDrawer(targetApp.key)
             },
             onToggleFolderMembership = { folder ->
                 if (targetApp.key in folder.apps) {

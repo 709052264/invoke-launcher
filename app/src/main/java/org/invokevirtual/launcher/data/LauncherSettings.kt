@@ -143,7 +143,6 @@ data class LauncherSettings(
     val dockStyle: DockStyle = DockStyle.TOOLBAR,
     val showDockModeButton: Boolean = true,
     val dockApps: List<AppKey> = emptyList(),
-    val pinnedDrawerApps: List<AppKey> = emptyList(),
     val drawerTransparency: Float = 0f,
     val bottomSearchBar: Boolean = false,
     val doubleTapToSleep: Boolean = false,
@@ -189,7 +188,6 @@ class SettingsStore(private val context: Context) {
         val DOCK_STYLE = stringPreferencesKey("dock_style")
         val SHOW_DOCK_MODE_BUTTON = booleanPreferencesKey("show_dock_mode_button")
         val DOCK_APPS = stringPreferencesKey("dock_apps")
-        val PINNED_DRAWER_APPS = stringPreferencesKey("pinned_drawer_apps")
         val DRAWER_TRANSPARENCY = floatPreferencesKey("drawer_transparency")
         val SHOW_QUICK_PEOPLE = booleanPreferencesKey("show_quick_people")
         val BOTTOM_SEARCH_BAR = booleanPreferencesKey("bottom_search_bar")
@@ -249,7 +247,6 @@ class SettingsStore(private val context: Context) {
                 ?: DockStyle.TOOLBAR,
             showDockModeButton = prefs[Keys.SHOW_DOCK_MODE_BUTTON] ?: true,
             dockApps = decodeDockApps(prefs[Keys.DOCK_APPS].orEmpty()),
-            pinnedDrawerApps = decodeAppKeys(prefs[Keys.PINNED_DRAWER_APPS].orEmpty()),
             drawerTransparency = (prefs[Keys.DRAWER_TRANSPARENCY] ?: 0f).coerceIn(0f, 1f),
             bottomSearchBar = prefs[Keys.BOTTOM_SEARCH_BAR] ?: false,
             doubleTapToSleep = prefs[Keys.DOUBLE_TAP_TO_SLEEP] ?: false,
@@ -399,22 +396,6 @@ class SettingsStore(private val context: Context) {
                 it.remove(Keys.DOCK_APPS)
             } else {
                 it[Keys.DOCK_APPS] = encodeDockApps(cleaned)
-            }
-        }
-    }
-
-    suspend fun togglePinnedDrawerApp(appKey: AppKey) {
-        context.launcherDataStore.edit { prefs ->
-            val current = decodeAppKeys(prefs[Keys.PINNED_DRAWER_APPS].orEmpty())
-            val updated = if (appKey in current) {
-                current - appKey
-            } else {
-                current + appKey
-            }
-            if (updated.isEmpty()) {
-                prefs.remove(Keys.PINNED_DRAWER_APPS)
-            } else {
-                prefs[Keys.PINNED_DRAWER_APPS] = encodeAppKeys(updated)
             }
         }
     }
