@@ -132,17 +132,23 @@ fun CanvasAppBlockCard(
         modifier = modifier,
         iconContent = { iconSize, morphShape ->
             val isContainerTile = !isFloating
-            NotificationBadgeBox(apps = listOfNotNull(app?.key), iconSize = iconSize) {
-                ShapedAppIcon(
-                    iconAsset = iconAsset,
-                    fallbackGlyph = fallbackGlyph,
-                    iconStyle = iconStyle,
-                    shape = if (isContainerTile) RoundedCornerShape(percent = 26) else morphShape,
-                    size = iconSize,
-                    monochromeBg = if (isContainerTile) contentColor.copy(alpha = 0.11f) else containerColor,
-                    monochromeFg = contentColor,
-                    forceContainerBg = !isContainerTile && block.customBgArgb != null,
-                )
+            NotificationBadgeBox(apps = folderApps.map { it.key }, iconSize = iconSize) {
+                // 👇 新增 Box，强制居中并限制尺寸，防止溢出
+                Box(
+                    modifier = Modifier.size(iconSize),
+                    contentAlignment = Alignment.Center
+                ) {
+                     FolderMiniGridIcon(
+                        previewApps = folderApps.take(4),
+                        iconStyle = iconStyle,
+                        // 如果是悬浮图标，直接用 CircleShape，防止在 1x1 下被拉伸或裁切
+                        shape = if (isContainerTile) morphShape else CircleShape, 
+                        size = iconSize,
+                        bgColor = if (isContainerTile) contentColor.copy(alpha = 0.11f) else containerColor,
+                        fgColor = contentColor,
+                        appCatalog = appCatalog,
+                     )
+                 }
             }
         },
     )
