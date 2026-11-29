@@ -282,13 +282,13 @@ class MainActivity : ComponentActivity() {
                     onRestore = { uri: Uri ->
                         scope.launch {
                             val result = BackupManager.importBackup(this@MainActivity, uri)
+                            
+                            // 1. 全量恢复设置
                             result.settings?.let { restoredSettings ->
-                                container.settingsStore.setWorkspaceMode(restoredSettings.workspaceMode)
-                                container.settingsStore.setDarkMode(restoredSettings.darkMode)
-                                container.settingsStore.setIconStyle(restoredSettings.iconStyle)
-                                container.settingsStore.setHiddenAppKeys(restoredSettings.hiddenAppKeys)
-                                container.settingsStore.setHiddenPwaIds(restoredSettings.hiddenPwaIds)
+                                container.settingsStore.restoreSettings(restoredSettings)
                             }
+                            
+                            // 2. 全量恢复桌面图标布局
                             result.blocks?.let { restoredBlocks ->
                                 container.homeCanvasStore.restoreBlocks(restoredBlocks)
                             }
