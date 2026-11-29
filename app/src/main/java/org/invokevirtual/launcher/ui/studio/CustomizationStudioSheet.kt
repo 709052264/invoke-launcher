@@ -117,6 +117,7 @@ import org.invokevirtual.launcher.ui.theme.toContainerShape
 @Immutable
 data class StudioActions(
     val onToggleShowClock: (Boolean) -> Unit = {},
+    val onSetDockTransparency: (Float) -> Unit = {},
     val onSelectClockStyle: (ClockStyle) -> Unit = {},
     val onSelectClockSize: (ClockSize) -> Unit = {},
     val onSelectClockAlignment: (ClockAlignment) -> Unit = {},
@@ -879,6 +880,85 @@ internal fun CustomizationStudioContent(
                                     shape = RoundedCornerShape(20.dp),
                                     onCheckedChange = actions.onToggleShowDockModeButton,
                                 )
+
+                                // 👇👇👇 从这里开始粘贴 👇👇👇
+                                var dockTransparencyDraft by remember(settings.dockTransparency) {
+                                    mutableFloatStateOf(settings.dockTransparency)
+                                }
+                                val dockPercent = (dockTransparencyDraft * 100f).toInt().coerceIn(0, 100)
+                                Surface(
+                                    shape = RoundedCornerShape(20.dp),
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = "Dock Transparency",
+                                                    style = MaterialTheme.typography.titleSmallEmphasized,
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                )
+                                                Text(
+                                                    text = if (dockPercent == 0) {
+                                                        "Solid background"
+                                                    } else {
+                                                        "Let wallpaper show through · $dockPercent%"
+                                                    },
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
+                                            }
+                                            if (dockPercent > 0) {
+                                                TextButton(
+                                                    onClick = {
+                                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                        dockTransparencyDraft = 0f
+                                                        actions.onSetDockTransparency(0f)
+                                                    },
+                                                ) {
+                                                    Text("Reset")
+                                                }
+                                            }
+                                        }
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                        ) {
+                                            val sliderState = rememberSliderState(
+                                                value = dockTransparencyDraft,
+                                                trackRange = 0f..1f,
+                                            )
+                                            sliderState.value = dockTransparencyDraft
+                                            Slider(
+                                                state = sliderState,
+                                                onValueChange = { next ->
+                                                    sliderState.value = next
+                                                    dockTransparencyDraft = next
+                                                },
+                                                onValueChangeFinished = {
+                                                    actions.onSetDockTransparency(dockTransparencyDraft)
+                                                },
+                                                modifier = Modifier.weight(1f),
+                                            )
+                                            Text(
+                                                text = "$dockPercent%",
+                                                style = MaterialTheme.typography.labelLargeEmphasized,
+                                                color = MaterialTheme.colorScheme.primary,
+                                            )
+                                        }
+                                    }
+                                }
 
                                 if (settings.dockStyle == DockStyle.TOOLBAR) {
                                     Surface(
