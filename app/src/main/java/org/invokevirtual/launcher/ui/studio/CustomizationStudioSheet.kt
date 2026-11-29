@@ -1,5 +1,8 @@
 package org.invokevirtual.launcher.ui.studio
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -148,6 +151,8 @@ data class StudioActions(
     val onRequestSetDefaultLauncher: () -> Unit = {},
     val onUnhideApp: (AppKey) -> Unit = {},
     val onUnhidePwa: (String) -> Unit = {},
+    val onBackup: (Uri) -> Unit = {}, 
+    val onRestore: (Uri) -> Unit = {}, 
 )
 
 @Composable
@@ -196,7 +201,22 @@ internal fun CustomizationStudioContent(
     var showSeedPicker by remember { mutableStateOf(settings.customSeedArgb != null) }
     var showClockColorPicker by remember { mutableStateOf(settings.clockCustomColorArgb != null) }
     var dockPickerSlotIndex by remember { mutableStateOf<Int?>(null) }
-
+    // 👇 新增：文件选择器
+    val backupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        if (uri != null) {
+            actions.onBackup(uri)
+        }
+    }
+    val restoreLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            actions.onRestore(uri)
+        }
+    }
+    
     val openWallpaperPicker: () -> Unit = {
         if (!inPreview) {
             runCatching {
@@ -1146,6 +1166,58 @@ internal fun CustomizationStudioContent(
                             enabled = settings.doubleTapToSleep,
                             onToggle = actions.onToggleDoubleTapToSleep,
                         )
+                    }
+                }
+                item(key = "backup_restore") {
+                StudioSection(title = "Backup & Restore") {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Surface(
+                            shape = InvokeShapes.segmentedItemShape(0, 2),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(InvokeShapes.segmentedItemShape(0, 2))
+                                .clickable {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    backupLauncher.launch("invoke_backup_${System.currentTimeMillis()}.json")
+                                },
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(imageVector = InvokeIcons.OpenInNew, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Spacer(Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Backup Settings", style = MaterialTheme.typography.titleSmallEmphasized)
+                                    Text("Save layout, icons & folders", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+
+                        Surface(
+                            shape = InvokeShapes.segmentedItemShape(1, 2),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(InvokeShapes.segmentedItemShape(1, 2))
+                                .clickable {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    restoreLauncher.launch(arrayOf("application/json"))
+                                },
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(imageVector = InvokeIcons.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+                                Spacer(Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Restore Settings", style = MaterialTheme.typography.titleSmallEmphasized)
+                                    Text("Apply from backup file", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
                     }
                 }
             }
