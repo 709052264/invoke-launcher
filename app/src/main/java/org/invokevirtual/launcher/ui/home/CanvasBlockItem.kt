@@ -133,7 +133,7 @@ fun CanvasAppBlockCard(
         iconContent = { iconSize, morphShape ->
             val isContainerTile = !isFloating
             NotificationBadgeBox(apps = folderApps.map { it.key }, iconSize = iconSize) {
-                Box(modifier = Modifier.size(iconSize), contentAlignment = Alignment.Center) { // 👈 新增 Box 包装
+               Box(modifier = Modifier.size(iconSize), contentAlignment = Alignment.Center) { // 👈 新增 Box 包装
                     FolderMiniGridIcon(
                         previewApps = folderApps.take(4),
                         iconStyle = iconStyle,
