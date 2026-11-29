@@ -57,6 +57,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: "v1.${{ github.run_number }}"
-          name: "Invoke-Launcher-Modified 1.0.${{ github.run_number }}"
+          name: "Invoke-Launcher-Modified ${{ github.run_number }}"
           target_commitish: ${{ github.sha }}
           files: app/build/outputs/apk/**/*.apk
