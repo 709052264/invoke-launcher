@@ -448,6 +448,53 @@ class SettingsStore(private val context: Context) {
         }
     }
 
+    suspend fun restoreSettings(newSettings: LauncherSettings) {
+        context.launcherDataStore.edit { prefs ->
+            prefs[Keys.WORKSPACE_MODE] = newSettings.workspaceMode.name
+            prefs[Keys.DARK_MODE] = newSettings.darkMode.name
+            prefs[Keys.DYNAMIC_COLOR] = newSettings.dynamicColor
+            prefs[Keys.PALETTE] = newSettings.palette.name
+            newSettings.customSeedArgb?.let { prefs[Keys.CUSTOM_SEED_ARGB] = it } ?: prefs.remove(Keys.CUSTOM_SEED_ARGB)
+            prefs[Keys.AMOLED_BLACK] = newSettings.amoledBlack
+            prefs[Keys.EXPRESSIVE_MOTION] = newSettings.expressiveMotion
+            
+            prefs[Keys.SHOW_CLOCK] = newSettings.showClock
+            prefs[Keys.CLOCK_STYLE] = newSettings.clockStyle.name
+            prefs[Keys.CLOCK_SIZE] = newSettings.clockSize.name
+            prefs[Keys.CLOCK_ALIGNMENT] = newSettings.clockAlignment.name
+            prefs[Keys.CLOCK_TONE] = newSettings.clockTone.name
+            newSettings.clockCustomColorArgb?.let { prefs[Keys.CLOCK_CUSTOM_COLOR_ARGB] = it } ?: prefs.remove(Keys.CLOCK_CUSTOM_COLOR_ARGB)
+            prefs[Keys.CLOCK_SHAPE] = newSettings.clockShape.name
+            prefs[Keys.CLOCK_24_HOUR] = newSettings.clock24Hour
+            prefs[Keys.SHOW_CLOCK_SECONDS] = newSettings.showClockSeconds
+            prefs[Keys.SHOW_CLOCK_AM_PM] = newSettings.showClockAmPm
+            prefs[Keys.SHOW_CLOCK_DATE] = newSettings.showClockDate
+            prefs[Keys.SHOW_CLOCK_MODE_BADGE] = newSettings.showClockModeBadge
+            prefs[Keys.SHOW_GLANCE_BATTERY] = newSettings.showGlanceBattery
+            prefs[Keys.SHOW_GLANCE_ALARM] = newSettings.showGlanceAlarm
+            
+            prefs[Keys.FONT_PRESET] = newSettings.fontPreset.name
+            prefs[Keys.ICON_STYLE] = newSettings.iconStyle.name
+            prefs[Keys.SHOW_LABELS] = newSettings.showLabels
+            
+            prefs[Keys.SHOW_DOCK] = newSettings.showDock
+            prefs[Keys.DOCK_STYLE] = newSettings.dockStyle.name
+            prefs[Keys.SHOW_DOCK_MODE_BUTTON] = newSettings.showDockModeButton
+            prefs[Keys.DOCK_APPS] = encodeDockApps(newSettings.dockApps)
+            prefs[Keys.PINNED_DRAWER_APPS] = encodeAppKeys(newSettings.pinnedDrawerApps)
+            
+            prefs[Keys.DRAWER_TRANSPARENCY] = newSettings.drawerTransparency
+            prefs[Keys.BOTTOM_SEARCH_BAR] = newSettings.bottomSearchBar
+            prefs[Keys.DOUBLE_TAP_TO_SLEEP] = newSettings.doubleTapToSleep
+            prefs[Keys.BADGE_STYLE] = newSettings.badgeStyle.name
+            
+            prefs[Keys.HIDDEN_PWA_IDS] = newSettings.hiddenPwaIds.joinToString(",")
+            prefs[Keys.HIDDEN_APP_KEYS] = newSettings.hiddenAppKeys.joinToString(",") { 
+                "${it.packageName}|${it.className}|${it.userSerial}" 
+            }
+        }
+    }
+    
     companion object {
         const val MAX_DOCK_APPS = 4
         private const val RECORD_SEP = '\u001E'
