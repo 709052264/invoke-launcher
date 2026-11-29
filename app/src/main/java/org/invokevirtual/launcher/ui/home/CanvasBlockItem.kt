@@ -1291,7 +1291,6 @@ private fun FolderMiniGridIcon(
             val cellGap = (size * 0.06f).coerceAtLeast(2.dp)
             val miniSize = ((size - gridPad * 2 - cellGap) / 2f).coerceAtLeast(8.dp)
             
-            // 👇 替换了 Row 的 spacedBy，改用固定 Box 并包裹 padding，防止布局溢出
             Column(
                 modifier = Modifier
                     .fillMaxSize()
