@@ -115,11 +115,16 @@ fun InvokeBottomDock(
     onAddWidgetClick: () -> Unit,
     onOpenStudio: () -> Unit,
     onInvokeSearchClick: () -> Unit,
+    dockTransparency: Float = 0f,
     modifier: Modifier = Modifier,
 ) {
     val searchCd = stringResource(R.string.cd_search_invoke)
     val modesCd = stringResource(R.string.cd_workspace_modes)
     val closeCd = stringResource(R.string.cd_close_menu)
+
+    // 👇 1. 在这里计算透明度（插入位置）
+    val baseAlpha = 0.94f
+    val targetAlpha = (1f - dockTransparency) * baseAlpha
 
     Box(
         modifier = modifier.fillMaxWidth(),
