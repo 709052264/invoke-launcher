@@ -515,6 +515,7 @@ fun HomeCanvas(
                     onOpenStudio = { studioOpen = true },
                     onCycleMode = cycleWorkspaceMode,
                     onInvokeSearchClick = { openInvokeSheet(true) },
+                    dockTransparency = settings.dockTransparency, 
                     modifier = Modifier
                         .systemBarsPadding()
                         .displayCutoutPadding()
@@ -1010,6 +1011,7 @@ fun HomeCanvas(
                                         onAddWidgetClick = { widgetPickerOpen = true },
                                         onOpenStudio = { studioOpen = true },
                                         onInvokeSearchClick = { openInvokeSheet(true) },
+                                        dockTransparency = settings.dockTransparency,
                                         modifier = Modifier.excludeFromDoubleTap(doubleTapExclusions, "dock"),
                                     )
                                 }
