@@ -164,7 +164,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            val studioActions = remember(scope, container, onRequestSetDefaultLauncher) {
+            val studioActions = remember(scope, container, onRequestSetDefaultLauncher, settings, canvasState) {
                 StudioActions(
                     onToggleShowClock = { enabled ->
                         scope.launch { container.settingsStore.setShowClock(enabled) }
@@ -261,35 +261,17 @@ class MainActivity : ComponentActivity() {
                         scope.launch { container.settingsStore.setBadgeStyle(style) }
                     },
                     onRequestSetDefaultLauncher = onRequestSetDefaultLauncher,
-                    // 👇 新增这两个：
+                    
+                    // 👇 新增的部分，注意这里必须有 : Uri
                     onUnhideApp = { appKey ->
-                        scope.launch {
-                            container.settingsStore.setHiddenAppKeys(settings.hiddenAppKeys - appKey)
-                        }
+                        scope.launch { container.settingsStore.setHiddenAppKeys(settings.hiddenAppKeys - appKey) }
                     },
                     onUnhidePwa = { id ->
-                        scope.launch {
-                            container.settingsStore.setHiddenPwaIds(settings.hiddenPwaIds - id)
-                        }
-                    }
-                    // 👇 新增备份逻辑
-                    onBackup = { uri ->
-                        scope.launch {
-                            val success = BackupManager.exportBackup(
-                                context = this@MainActivity,
-                                uri = uri,
-                                settings = settings,
-                                blocks = canvasState.blocks
-                            )
-                            // 可以在这里弹个 Toast 提示成功或失败
-                        }
+                        scope.launch { container.settingsStore.setHiddenPwaIds(settings.hiddenPwaIds - id) }
                     },
-                    
-                    // 👇 新增恢复逻辑
-                    // 👇 修改这里：加上 : Uri
                     onBackup = { uri: Uri ->
                         scope.launch {
-                            val success = BackupManager.exportBackup(
+                            BackupManager.exportBackup(
                                 context = this@MainActivity,
                                 uri = uri,
                                 settings = settings,
@@ -297,11 +279,19 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     },
-                    
                     onRestore = { uri: Uri ->
                         scope.launch {
                             val result = BackupManager.importBackup(this@MainActivity, uri)
-                            // ... 你的恢复逻辑 ...
+                            result.settings?.let { restoredSettings ->
+                                container.settingsStore.setWorkspaceMode(restoredSettings.workspaceMode)
+                                container.settingsStore.setDarkMode(restoredSettings.darkMode)
+                                container.settingsStore.setIconStyle(restoredSettings.iconStyle)
+                                container.settingsStore.setHiddenAppKeys(restoredSettings.hiddenAppKeys)
+                                container.settingsStore.setHiddenPwaIds(restoredSettings.hiddenPwaIds)
+                            }
+                            result.blocks?.let { restoredBlocks ->
+                                container.homeCanvasStore.restoreBlocks(restoredBlocks)
+                            }
                         }
                     }
                 )
