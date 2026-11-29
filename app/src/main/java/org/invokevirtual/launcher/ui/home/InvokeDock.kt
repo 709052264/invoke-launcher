@@ -137,11 +137,11 @@ fun InvokeBottomDock(
         when (dockStyle) {
             DockStyle.TOOLBAR -> {
                 if (quickActions.isNotEmpty() || showModeButton) {
-                    // 图标 ≤2 个：dock 收窄成胶囊；≥3 个：铺满宽度。两种情况高度都固定。
                     val compactDock = quickActions.size <= 2
                     Surface(
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                        // 👇 修改这里，把 0.94f 改成 targetAlpha
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = targetAlpha),
                         contentColor = MaterialTheme.colorScheme.onSurface,
                         shadowElevation = 6.dp,
                         modifier = Modifier
@@ -204,11 +204,11 @@ fun InvokeBottomDock(
             }
 
             DockStyle.MINIMAL_SEARCH -> {
-                // ✅ 正确的 if 语法包裹
                 if (showModeButton) {
                     Surface(
                         shape = RoundedCornerShape(percent = 50),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                        // 👇 修改这里，把 0.94f 改成 targetAlpha
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = targetAlpha),
                         contentColor = MaterialTheme.colorScheme.onSurface,
                         tonalElevation = 4.dp,
                         modifier = Modifier
