@@ -824,7 +824,7 @@ internal fun CanvasTileScaffold(
             val targetIconSize = if (hasCustomSize) {
                 (effectiveHeightDp * 0.72f).coerceIn(40f, 88f).dp
             } else {
-                54.dp
+                60.dp
             }
             val animatedIconSize by animateDpAsState(
                 targetValue = targetIconSize,
