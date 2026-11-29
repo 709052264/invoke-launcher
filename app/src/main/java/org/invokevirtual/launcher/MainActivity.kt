@@ -175,6 +175,9 @@ class MainActivity : ComponentActivity() {
                     onSelectClockSize = { size ->
                         scope.launch { container.settingsStore.setClockSize(size) }
                     },
+                    onSetDockTransparency = { transparency ->
+                        scope.launch { container.settingsStore.setDockTransparency(transparency) }
+                    },
                     onSelectClockAlignment = { alignment ->
                         scope.launch { container.settingsStore.setClockAlignment(alignment) }
                     },
