@@ -1206,14 +1206,17 @@ fun InvokeVerticalDock(
     onOpenStudio: () -> Unit,
     onCycleMode: () -> Unit,
     onInvokeSearchClick: () -> Unit,
+    dockTransparency: Float = 0f,
     modifier: Modifier = Modifier,
 ) {
     val searchCd = stringResource(R.string.cd_search_invoke)
+    val targetAlpha = (1f - dockTransparency) * 0.94f
     VerticalFloatingToolbar(
         expanded = true,
         modifier = modifier,
         colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
-            toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+            // 👇 修改这里，把 0.94f 改成 targetAlpha
+            toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = targetAlpha),
             toolbarContentColor = MaterialTheme.colorScheme.onSurface,
         ),
     ) {
