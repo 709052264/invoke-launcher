@@ -48,11 +48,6 @@ object BackupManager {
                 val dockAppsArray = JSONArray()
                 settings.dockApps.forEach { dockAppsArray.put("${it.packageName}|${it.className}|${it.userSerial}") }
                 put("dockApps", dockAppsArray)
-                
-                // 序列化 Pinned Apps
-                val pinnedArray = JSONArray()
-                settings.pinnedDrawerApps.forEach { pinnedArray.put("${it.packageName}|${it.className}|${it.userSerial}") }
-                put("pinnedDrawerApps", pinnedArray)
 
                 put("drawerTransparency", settings.drawerTransparency)
                 put("bottomSearchBar", settings.bottomSearchBar)
@@ -200,7 +195,6 @@ object BackupManager {
                     dockStyle = runCatching { DockStyle.valueOf(it.getString("dockStyle")) }.getOrDefault(DockStyle.TOOLBAR),
                     showDockModeButton = it.optBoolean("showDockModeButton", true),
                     dockApps = parseAppKeyArray(it.optJSONArray("dockApps")),
-                    pinnedDrawerApps = parseAppKeyArray(it.optJSONArray("pinnedDrawerApps")),
                     
                     drawerTransparency = it.optDouble("drawerTransparency", 0.0).toFloat(),
                     bottomSearchBar = it.optBoolean("bottomSearchBar", false),
