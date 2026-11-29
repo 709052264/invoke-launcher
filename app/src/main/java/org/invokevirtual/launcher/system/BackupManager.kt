@@ -38,24 +38,29 @@ object BackupManager {
                 val b = JSONObject()
                 b.put("id", block.id)
                 b.put("type", block::class.simpleName)
-                b.put("columns", block.effectiveColumns)
-                b.put("heightDp", block.effectiveHeightDp)
                 b.put("shape", block.shape.name)
                 
+                // 👇 使用 when 判断，正确获取 columns 和 heightDp
                 when (block) {
                     is CanvasBlock.AppTile -> {
+                        b.put("columns", block.effectiveColumns)
+                        b.put("heightDp", block.effectiveHeightDp)
                         b.put("packageName", block.appKey.packageName)
                         b.put("className", block.appKey.className)
                         b.put("userSerial", block.appKey.userSerial)
                         b.put("tone", block.tone.name)
                     }
                     is CanvasBlock.ShortcutTile -> {
+                        b.put("columns", block.effectiveColumns)
+                        b.put("heightDp", block.effectiveHeightDp)
                         b.put("packageName", block.packageName)
                         b.put("shortcutId", block.shortcutId)
                         b.put("userSerial", block.userSerial)
                         b.put("label", block.label)
                     }
                     is CanvasBlock.FolderTile -> {
+                        b.put("columns", block.effectiveColumns)
+                        b.put("heightDp", block.effectiveHeightDp)
                         b.put("title", block.title)
                         val appsArray = JSONArray()
                         block.apps.forEach {
@@ -64,10 +69,12 @@ object BackupManager {
                         b.put("apps", appsArray)
                     }
                     is CanvasBlock.SpacerBlock -> {
-                        // 无需额外数据
+                        b.put("columns", block.effectiveColumns)
+                        b.put("heightDp", block.effectiveHeightDp)
                     }
                     is CanvasBlock.WidgetBlock -> {
-                        // Widget 的 ID 在不同设备上会变，建议备份时不存具体 ID，或者提示用户恢复后需重新配置
+                        b.put("columns", block.effectiveColumns)
+                        b.put("heightDp", block.effectiveHeightDp)
                         b.put("appWidgetId", block.appWidgetId) 
                     }
                 }
