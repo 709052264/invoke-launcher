@@ -270,6 +270,39 @@ class MainActivity : ComponentActivity() {
                             container.settingsStore.setHiddenPwaIds(settings.hiddenPwaIds - id)
                         }
                     }
+                    // 👇 新增备份逻辑
+                    onBackup = { uri ->
+                        scope.launch {
+                            val success = BackupManager.exportBackup(
+                                context = this@MainActivity,
+                                uri = uri,
+                                settings = settings,
+                                blocks = canvasState.blocks
+                            )
+                            // 可以在这里弹个 Toast 提示成功或失败
+                        }
+                    },
+                    
+                    // 👇 新增恢复逻辑
+                    onRestore = { uri ->
+                        scope.launch {
+                            val result = BackupManager.importBackup(this@MainActivity, uri)
+                            result.settings?.let { restoredSettings ->
+                                // 恢复设置（由于 SettingsStore 没有全量覆盖方法，我们要逐个 set）
+                                // 这里为了简单，只恢复核心的几个，如果你有全量覆盖方法可以直接调
+                                container.settingsStore.setWorkspaceMode(restoredSettings.workspaceMode)
+                                container.settingsStore.setDarkMode(restoredSettings.darkMode)
+                                container.settingsStore.setIconStyle(restoredSettings.iconStyle)
+                                container.settingsStore.setHiddenAppKeys(restoredSettings.hiddenAppKeys)
+                                container.settingsStore.setHiddenPwaIds(restoredSettings.hiddenPwaIds)
+                                // ... 视情况可以加更多
+                            }
+                            result.blocks?.let { restoredBlocks ->
+                                // 恢复桌面布局
+                                container.homeCanvasStore.restoreBlocks(restoredBlocks) // 见下面说明
+                            }
+                        }
+                    }
                 )
             }
 
