@@ -1,6 +1,5 @@
 package org.invokevirtual.launcher.ui.studio
 
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.content.Intent
@@ -1168,7 +1167,10 @@ internal fun CustomizationStudioContent(
                         )
                     }
                 }
-                item(key = "backup_restore") {
+            }
+
+            // 👇 新增的备份与恢复 UI
+            item(key = "backup_restore") {
                 StudioSection(title = "Backup & Restore") {
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Surface(
@@ -1221,9 +1223,11 @@ internal fun CustomizationStudioContent(
                     }
                 }
             }
-        }
-    }
-        // 👇 修复：把它放在外面
+
+        } // 👈 1. 这里是 LazyColumn 的结束括号
+    } // 👈 2. 这里是 Box 的结束括号
+
+    // 👇 3. 以下是弹窗逻辑，必须在 Box 和 LazyColumn 的外面！
     if (showHiddenAppsSheet) {
         HiddenAppsSheet(
             installedApps = installedApps,
@@ -1236,7 +1240,6 @@ internal fun CustomizationStudioContent(
         )
     }
 
-    // 👇 原本的 Dock 选择器保持独立
     dockPickerSlotIndex?.let { slotIndex ->
         DockAppPickerDialog(
             installedApps = installedApps,
@@ -1254,6 +1257,7 @@ internal fun CustomizationStudioContent(
             },
         )
     }
+
 }
 
 @Composable
