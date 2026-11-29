@@ -569,54 +569,6 @@ fun HomeCanvas(
                         }
                     }
 
-                    if (isEditMode) {
-                        item(
-                            key = "edit_mode_banner",
-                            span = { GridItemSpan(maxLineSpan) },
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(22.dp),
-                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.88f),
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "Editing Home Canvas",
-                                            style = MaterialTheme.typography.titleSmallEmphasized,
-                                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        )
-                                        Text(
-                                            text = "Tap any item to change size, shape, color, or position",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.82f),
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                    if (canvasState.isCustomized) {
-                                        TextButton(
-                                            onClick = canvasActions.onResetDefaults,
-                                            modifier = Modifier.heightIn(min = 48.dp),
-                                        ) {
-                                            Text(
-                                                text = "Reset",
-                                                style = MaterialTheme.typography.labelLargeEmphasized,
-                                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
                     itemsIndexed(
                         items = visibleBlocks,
                         key = { _, block -> block.id },
