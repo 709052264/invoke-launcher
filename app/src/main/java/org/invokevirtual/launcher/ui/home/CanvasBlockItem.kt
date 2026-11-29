@@ -824,7 +824,7 @@ internal fun CanvasTileScaffold(
             val targetIconSize = if (hasCustomSize) {
                 (effectiveHeightDp * 0.72f).coerceIn(40f, 88f).dp
             } else {
-                60.dp
+                54.dp
             }
             val animatedIconSize by animateDpAsState(
                 targetValue = targetIconSize,
@@ -1281,45 +1281,49 @@ private fun FolderMiniGridIcon(
                 modifier = Modifier.size(size * 0.48f),
             )
         } else {
-            val gridPad = (size * 0.14f).coerceAtLeast(4.dp)
+            val gridPad = (size * 0.12f).coerceAtLeast(4.dp)
             val cellGap = (size * 0.06f).coerceAtLeast(2.dp)
             val miniSize = ((size - gridPad * 2 - cellGap) / 2f).coerceAtLeast(8.dp)
+            
+            // 👇 替换了 Row 的 spacedBy，改用固定 Box 并包裹 padding，防止布局溢出
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(gridPad),
-                verticalArrangement = Arrangement.spacedBy(cellGap, Alignment.CenterVertically),
+                verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 for (rowIdx in 0..1) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(
-                            cellGap,
-                            Alignment.CenterHorizontally
-                        ),
+                        horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         for (colIdx in 0..1) {
                             val app = previewApps.getOrNull(rowIdx * 2 + colIdx)
-                            if (app != null) {
-                                val iconAsset by produceState<AppIconAsset?>(
-                                    initialValue = null,
-                                    app,
-                                    appCatalog,
-                                ) {
-                                    value = appCatalog?.loadIcon(app)
+                            Box(
+                                modifier = Modifier
+                                    .size(miniSize)
+                                    .padding(cellGap / 2f),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (app != null) {
+                                    val iconAsset by produceState<AppIconAsset?>(
+                                        initialValue = null,
+                                        app,
+                                        appCatalog,
+                                    ) {
+                                        value = appCatalog?.loadIcon(app)
+                                    }
+                                    ShapedAppIcon(
+                                        iconAsset = iconAsset,
+                                        fallbackGlyph = InvokeIcons.Apps,
+                                        iconStyle = iconStyle,
+                                        shape = shape,
+                                        size = miniSize,
+                                        monochromeBg = fgColor.copy(alpha = 0.14f),
+                                        monochromeFg = fgColor,
+                                    )
                                 }
-                                ShapedAppIcon(
-                                    iconAsset = iconAsset,
-                                    fallbackGlyph = InvokeIcons.Apps,
-                                    iconStyle = iconStyle,
-                                    shape = shape,
-                                    size = miniSize,
-                                    monochromeBg = fgColor.copy(alpha = 0.14f),
-                                    monochromeFg = fgColor,
-                                )
-                            } else {
-                                Box(modifier = Modifier.size(miniSize))
                             }
                         }
                     }
