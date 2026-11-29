@@ -1237,6 +1237,13 @@ class HomeCanvasStore(private val context: Context) {
         context.homeCanvasDataStore.edit { it.remove(Keys.BLOCKS_RAW) }
     }
 
+    suspend fun restoreBlocks(blocks: List<CanvasBlock>) {
+        context.homeCanvasDataStore.edit { prefs ->
+            // 使用现有的 encodeBlocks 方法进行编码，并限制最大数量
+            prefs[Keys.BLOCKS_RAW] = encodeBlocks(blocks.take(MAX_BLOCKS))
+        }
+    }
+    
     companion object {
         private const val MAX_BLOCKS = 32
         private const val RECORD_SEP = '\u001E'
