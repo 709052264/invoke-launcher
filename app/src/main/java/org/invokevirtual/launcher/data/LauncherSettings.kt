@@ -143,6 +143,7 @@ data class LauncherSettings(
     val dockStyle: DockStyle = DockStyle.TOOLBAR,
     val showDockModeButton: Boolean = true,
     val dockApps: List<AppKey> = emptyList(),
+    val dockTransparency: Float = 0f,
     val drawerTransparency: Float = 0f,
     val bottomSearchBar: Boolean = false,
     val doubleTapToSleep: Boolean = false,
@@ -160,6 +161,7 @@ class SettingsStore(private val context: Context) {
     private object Keys {
         val HIDDEN_PWA_IDS = stringPreferencesKey("hidden_pwa_ids") // 👈 新增 Key
         val HIDDEN_APP_KEYS = stringPreferencesKey("hidden_app_keys") // 👈 新增这行
+        val DOCK_TRANSPARENCY = floatPreferencesKey("dock_transparency")
         val WORKSPACE_MODE = stringPreferencesKey("workspace_mode")
         val DARK_MODE = stringPreferencesKey("dark_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
@@ -203,6 +205,7 @@ class SettingsStore(private val context: Context) {
             darkMode = prefs[Keys.DARK_MODE]
                 ?.let { runCatching { DarkMode.valueOf(it) }.getOrNull() }
                 ?: DarkMode.SYSTEM,
+            dockTransparency = (prefs[Keys.DOCK_TRANSPARENCY] ?: 0f).coerceIn(0f, 1f),
             dynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: true,
             palette = prefs[Keys.PALETTE]
                 ?.let { runCatching { ExpressivePalette.valueOf(it) }.getOrNull() }
@@ -280,6 +283,12 @@ class SettingsStore(private val context: Context) {
         }
     }
 
+    suspend fun setDockTransparency(transparency: Float) {
+        context.launcherDataStore.edit {
+            it[Keys.DOCK_TRANSPARENCY] = transparency.coerceIn(0f, 1f)
+        }
+    }
+    
     suspend fun setHiddenAppKeys(keys: Set<AppKey>) {
         context.launcherDataStore.edit {
             it[Keys.HIDDEN_APP_KEYS] = keys.joinToString(",") { key -> 
