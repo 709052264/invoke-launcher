@@ -481,7 +481,6 @@ class SettingsStore(private val context: Context) {
             prefs[Keys.DOCK_STYLE] = newSettings.dockStyle.name
             prefs[Keys.SHOW_DOCK_MODE_BUTTON] = newSettings.showDockModeButton
             prefs[Keys.DOCK_APPS] = encodeDockApps(newSettings.dockApps)
-            prefs[Keys.PINNED_DRAWER_APPS] = encodeAppKeys(newSettings.pinnedDrawerApps)
             
             prefs[Keys.DRAWER_TRANSPARENCY] = newSettings.drawerTransparency
             prefs[Keys.BOTTOM_SEARCH_BAR] = newSettings.bottomSearchBar
